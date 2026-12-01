@@ -42,11 +42,12 @@ function requireAuth(req, res, next) {
         req.user = {
             id: decoded.id,
             name: decoded.name,
-            email: decoded.email
+            email: decoded.email,
+            role: decoded.role
         };
 
         next();
-    } catch {
+    } catch (error) {
        if (error.name === 'TokenExpiredError') {
         return res.status(401).json({ error: 'Token expired' });
        } else if (error.name === 'JsonWebTokenError') {
@@ -103,7 +104,7 @@ testConnection();
 // POST /api/register - Register new user
 app.post('/api/register', async (req, res) => {
     try {
-        const { name, email, password } = req.body;
+        const { name, email, password, role } = req.body;
         
         // Check if user exists
         const existingUser = await User.findOne({ where: { email } });
